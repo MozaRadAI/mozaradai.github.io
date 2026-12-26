@@ -656,7 +656,7 @@ body{background:radial-gradient(ellipse at 75% 22%,rgba(25,64,82,.48),transparen
 <div class="dialog-inner">
 <div class="dialog-head"><h2 data-i18n="contact_title" id="contactHeading">تواصل معنا</h2><button aria-label="Close" class="dialog-close" data-close-dialog="" type="button">×</button></div>
 <p class="dialog-intro" data-i18n="contact_intro">نرحب بفرص التعاون والشراكات والاستفسارات.</p>
-<form id="contactForm">
+<form id="contactForm" action="https://formspree.io/f/mvkrdrde" method="POST">
 <div class="form-grid">
 <label><span data-i18n="full_name">الاسم الكامل *</span><input autocomplete="name" maxlength="120" name="name" required=""/></label>
 <label><span data-i18n="email_label">البريد الإلكتروني *</span><input autocomplete="email" dir="ltr" maxlength="254" name="email" required="" type="email"/></label>
@@ -1144,7 +1144,7 @@ const sections = ["about-project", "focus-areas", "future-vision", "integration"
     // Contact endpoint must be activated by the site owner on the server.
     // Configure a same-origin HTTPS endpoint returning JSON {ok:true} only after accepted delivery.
     // Do not place recipient addresses or mail credentials in this public HTML.
-    const CONTACT_ENDPOINT = "";
+    const CONTACT_ENDPOINT = "https://formspree.io/f/mvkrdrde";
     const contactDialog = document.getElementById("contactDialog"), legalDialog = document.getElementById("legalDialog");
     const contactForm = document.getElementById("contactForm"), formStatus = document.getElementById("formStatus"), sendButton = document.getElementById("sendButton");
     let legalKey="privacy", statusKey="", sending=false;
@@ -1169,10 +1169,9 @@ const sections = ["about-project", "focus-areas", "future-vision", "integration"
       if(!CONTACT_ENDPOINT){notice("not_connected");return;}
       sending=true;sendButton.disabled=true;sendButton.textContent=I18N[currentLang].sending;formStatus.textContent="";statusKey="";
       try{
-        const data=Object.fromEntries(new FormData(contactForm));data.language=currentLang;
+        const data=Object.fromEntries(new FormData(contactForm));data.language=currentLang;data._subject="[MozaRad AI] New Website Inquiry";
         const response=await fetch(CONTACT_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)});
-        const result=await response.json();
-        if(!response.ok||result.ok!==true)throw new Error("Send failed");
+        if(!response.ok)throw new Error("Send failed");
         contactForm.reset();notice("sent",true);
       }catch{notice("send_error");}finally{sending=false;sendButton.disabled=false;sendButton.textContent=I18N[currentLang].send;}
     });
